@@ -1,0 +1,15 @@
+ferrum client core: binary license notice
+
+The container images built from this repository include a client-only build
+of the ferrum core at /usr/local/bin/xray.
+
+- ferrum is proprietary software. All rights belong to its authors.
+- The binary is redistributed with the permission of the ferrum authors, only
+  as part of these container images.
+- No source code is provided or offered for this binary.
+- You may run the binary as part of these images. You may not extract it for
+  separate redistribution, decompile, disassemble or otherwise reverse
+  engineer it.
+- The binary is provided "as is", without warranty of any kind.
+
+The MIT license in LICENSE does not apply to this binary.
