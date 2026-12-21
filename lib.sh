@@ -1614,11 +1614,14 @@ build_xray_config() {
          {tag:"xray-remnasub-dns",port:$dns_port,listen:$dns_listen,protocol:"dokodemo-door",
           settings:{network:"tcp,udp"}}
        ] else [] end) as $dns_inbound |
+       # listen у tproxy: на wildcard ferrum (0.30.0) видит клиента как
+       # ::ffff:a.b.c.d и не может отправить ему UDP-ответ с IPv4-сокета
+       # (EAFNOSUPPORT). Правила и так направляют пакеты на 127.0.0.1.
        {inbounds:($dns_inbound + $socks_inbound + $http_inbound + if $listener_mode == "tproxy" then [
-         {tag:"xray-remnasub-tproxy",port:$tproxy_port,protocol:"dokodemo-door",settings:{network:"tcp,udp",followRedirect:true},streamSettings:{sockopt:{tproxy:"tproxy"}},sniffing:$sniffing}
+         {tag:"xray-remnasub-tproxy",port:$tproxy_port,listen:"127.0.0.1",protocol:"dokodemo-door",settings:{network:"tcp,udp",followRedirect:true},streamSettings:{sockopt:{tproxy:"tproxy"}},sniffing:$sniffing}
        ] elif $listener_mode == "redir-tproxy" then [
          {tag:"xray-remnasub-tcp",port:$redir_port,protocol:"dokodemo-door",settings:{network:"tcp",followRedirect:true},streamSettings:{sockopt:{tproxy:"redirect"}},sniffing:$sniffing},
-         {tag:"xray-remnasub-udp",port:$tproxy_port,protocol:"dokodemo-door",settings:{network:"udp",followRedirect:true},streamSettings:{sockopt:{tproxy:"tproxy"}},sniffing:$sniffing}
+         {tag:"xray-remnasub-udp",port:$tproxy_port,listen:"127.0.0.1",protocol:"dokodemo-door",settings:{network:"udp",followRedirect:true},streamSettings:{sockopt:{tproxy:"tproxy"}},sniffing:$sniffing}
        ] else [
          {tag:"xray-remnasub-tcp",port:$redir_port,protocol:"dokodemo-door",settings:{network:"tcp",followRedirect:true},streamSettings:{sockopt:{tproxy:"redirect"}},sniffing:$sniffing},
          {tag:"xray-remnasub-tun",protocol:"tun",settings:{name:"Xray",mtu:$tun_mtu,gateway:["100.64.0.1/32"]},sniffing:$sniffing}
